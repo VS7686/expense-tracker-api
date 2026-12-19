@@ -3,6 +3,8 @@ from pydantic import BaseModel
 
 app = FastAPI()
 
+expenses = []
+
 @app.get("/") 
 def home() :
     return {"Name":"Vishesh Shandilya"}
@@ -17,5 +19,13 @@ class Expense(BaseModel) :
     amount : float 
 
 @app.post("/expenses")
-def expense(expense : Expense) :
-    return "Expense recorded"
+def add_expense(expense : Expense) :
+    expenses.append(expense)
+    return { "message" : "Expense Recorded",
+            "Expense" : expense}
+
+@app.get("/expenses") 
+def retrive_expense() :
+    return expenses
+
+
