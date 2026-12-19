@@ -5,27 +5,27 @@ app = FastAPI()
 
 expenses = []
 
-@app.get("/") 
-def home() :
-    return {"Name":"Vishesh Shandilya"}
-
-@app.get("/health")
-def health() :
-    return {"Status" : "Working"}
-
 class Expense(BaseModel) :
 
     name : str
     amount : float 
 
+@app.get("/") 
+def home() :
+    return {"name":"Vishesh Shandilya"}
+
+@app.get("/health")
+def health() :
+    return {"status" : "Working"}
+
 @app.post("/expenses")
 def add_expense(expense : Expense) :
     expenses.append(expense)
-    return { "message" : "Expense Recorded",
-            "Expense" : expense}
+    return { "message" : "expense Recorded",
+            "expense" : expense}
 
 @app.get("/expenses") 
-def retrive_expense() :
+def list_expenses() :
     return expenses
 
 
