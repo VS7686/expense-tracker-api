@@ -14,7 +14,7 @@ class Expense(BaseModel) :
     date : date
 
 
-exid = 0 
+next_id = 0 
 
 @app.get("/health")
 def health() :
@@ -22,52 +22,56 @@ def health() :
 
 @app.post("/expenses")
 def add_expense(expense : Expense) :
-    global exid
-    exid += 1 
-    expenses[exid] = expense 
+    global next_idid
+    next_id += 1 
+    expenses[next_id] = expense 
     return { "message" : "Expense Recorded",
-            "expense_ID" : exid , 
+            "ID" : next_id , 
             "expense" : expense}
 
 @app.get("/expenses")
 def list_expenses_all() :
     return expenses
 
-@app.get("/expenses/{exid}") 
-def list_expense(exid : int) :
+@app.get("/expenses/{id}") 
+def list_expense(id : int) :
 
-    if exid not in expenses :
+    if id not in expenses :
         raise HTTPException(
             status_code= 404 ,
             detail= "Expense not found"
         )
-    return { exid : expenses[exid]}
+    return { id : expenses[id]}
 
 @app.put("/expenses/{exid}") 
-def update_expense(exid : int , expense : Expense) :
+def update_expense(id : int , expense : Expense) :
 
-    if exid not in expenses :
+    if id not in expenses :
         raise HTTPException(
             status_code= 404 , 
             detail= "Expense not found"
         )
 
-    expenses[exid] = expense 
+    expenses[id] = expense 
 
-    return "Expense Updated"
+    return {"message" :"Expense Updated",
+            "updated_expense" : expense }
 
-@app.delete("/expenses/{exid}")
-def delete_expense(exid : int) :
+@app.delete("/expenses/{id}")
+def delete_expense(id : int) :
 
-    if exid not in expenses :
+    if id not in expenses :
             raise HTTPException(
                 status_code= 404 , 
                 detail= "Expense not found"
             )
     
-    expenses.pop(exid)
+    deleted_expense = expenses[id]
 
-    return "Expense deleted"
+    expenses.pop(id)
+
+    return {"message" : "Expense deleted",
+            "deleted_expense" : deleted_expense }
 
     
 
