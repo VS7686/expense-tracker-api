@@ -21,7 +21,7 @@ def health() :
 @app.post("/expenses")
 def add_expense(expense : Expense) :
     expenses.append(expense)
-    return { "message" : "expense Recorded",
+    return { "message" : "Expense Recorded",
             "expense" : expense}
 
 @app.get("/expenses") 
