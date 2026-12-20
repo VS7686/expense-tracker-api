@@ -13,6 +13,9 @@ class Expense(BaseModel) :
     category : str
     date : date
 
+class ExpenseOut(Expense) :
+    id : int 
+
 
 next_id = 0 
 
@@ -20,18 +23,17 @@ next_id = 0
 def health() :
     return {"status" : "Working"}
 
-@app.post("/expenses")
+@app.post("/expenses" , response_model= ExpenseOut)
 def add_expense(expense : Expense) :
-    global next_idid
+    global next_id
     next_id += 1 
     expenses[next_id] = expense 
-    return { "message" : "Expense Recorded",
-            "ID" : next_id , 
-            "expense" : expense}
+    return ExpenseOut( id = next_id , **expense.model_dump()) 
 
-@app.get("/expenses")
+@app.get("/expenses", response_model = list[ExpenseOut])
 def list_expenses_all() :
-    return expenses
+    return [ ExpenseOut(id = expense_id , **expense.model_dump())
+            for expense_id , expense in expenses.items()]
 
 @app.get("/expenses/{id}") 
 def list_expense(id : int) :
@@ -41,7 +43,9 @@ def list_expense(id : int) :
             status_code= 404 ,
             detail= "Expense not found"
         )
-    return { id : expenses[id]}
+
+    exp = expenses(id)
+    return ExpenseOut(id = id ,**exp.model_dump() )
 
 @app.put("/expenses/{exid}") 
 def update_expense(id : int , expense : Expense) :
@@ -54,8 +58,7 @@ def update_expense(id : int , expense : Expense) :
 
     expenses[id] = expense 
 
-    return {"message" :"Expense Updated",
-            "updated_expense" : expense }
+    return ExpenseOut( id = id , **expense.model_dump()) 
 
 @app.delete("/expenses/{id}")
 def delete_expense(id : int) :
@@ -70,8 +73,7 @@ def delete_expense(id : int) :
 
     expenses.pop(id)
 
-    return {"message" : "Expense deleted",
-            "deleted_expense" : deleted_expense }
+    return ExpenseOut( id = id , **deleted_expense.model_dump()) 
 
     
 
