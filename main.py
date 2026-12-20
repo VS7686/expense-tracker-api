@@ -29,8 +29,12 @@ def add_expense(expense : Expense) :
             "expense_ID" : exid , 
             "expense" : expense}
 
+@app.get("/expenses")
+def list_expenses_all() :
+    return expenses
+
 @app.get("/expenses/{exid}") 
-def list_expense() :
+def list_expense(exid : int) :
 
     if exid not in expenses :
         raise HTTPException(
@@ -53,7 +57,7 @@ def update_expense(exid : int , expense : Expense) :
     return "Expense Updated"
 
 @app.delete("/expenses/{exid}")
-def delete_expense() :
+def delete_expense(exid : int) :
 
     if exid not in expenses :
             raise HTTPException(
