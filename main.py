@@ -1,18 +1,20 @@
-from fastapi import FastAPI 
-from pydantic import BaseModel
+from fastapi import FastAPI , HTTPException
+from pydantic import BaseModel , Field
+from datetime import date
 
 app = FastAPI()
 
-expenses = []
+expenses = {}
 
 class Expense(BaseModel) :
 
     name : str
-    amount : float 
+    amount : float = Field(gt = 0)
+    category : str
+    date : date
 
-@app.get("/") 
-def home() :
-    return {"name":"Vishesh Shandilya"}
+
+exid = 0 
 
 @app.get("/health")
 def health() :
@@ -20,12 +22,49 @@ def health() :
 
 @app.post("/expenses")
 def add_expense(expense : Expense) :
-    expenses.append(expense)
+    global exid
+    exid += 1 
+    expenses[exid] = expense 
     return { "message" : "Expense Recorded",
+            "expense_ID" : exid , 
             "expense" : expense}
 
-@app.get("/expenses") 
-def list_expenses() :
-    return expenses
+@app.get("/expenses/{exid}") 
+def list_expense() :
+
+    if exid not in expenses :
+        raise HTTPException(
+            status_code= 404 ,
+            detail= "Expense not found"
+        )
+    return { exid : expenses[exid]}
+
+@app.put("/expenses/{exid}") 
+def update_expense(exid : int , expense : Expense) :
+
+    if exid not in expenses :
+        raise HTTPException(
+            status_code= 404 , 
+            detail= "Expense not found"
+        )
+
+    expenses[exid] = expense 
+
+    return "Expense Updated"
+
+@app.delete("/expenses/{exid}")
+def delete_expense() :
+
+    if exid not in expenses :
+            raise HTTPException(
+                status_code= 404 , 
+                detail= "Expense not found"
+            )
+    
+    expenses.pop(exid)
+
+    return "Expense deleted"
+
+    
 
 
