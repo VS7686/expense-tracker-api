@@ -44,10 +44,10 @@ def list_expense(id : int) :
             detail= "Expense not found"
         )
 
-    exp = expenses(id)
+    exp = expenses[id]
     return ExpenseOut(id = id ,**exp.model_dump() )
 
-@app.put("/expenses/{exid}") 
+@app.put("/expenses/{id}") 
 def update_expense(id : int , expense : Expense) :
 
     if id not in expenses :
