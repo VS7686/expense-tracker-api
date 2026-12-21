@@ -35,7 +35,7 @@ def list_expenses_all() :
     return [ ExpenseOut(id = expense_id , **expense.model_dump())
             for expense_id , expense in expenses.items()]
 
-@app.get("/expenses/{id}") 
+@app.get("/expenses/{id}", response_model= ExpenseOut) 
 def list_expense(id : int) :
 
     if id not in expenses :
@@ -47,7 +47,7 @@ def list_expense(id : int) :
     exp = expenses[id]
     return ExpenseOut(id = id ,**exp.model_dump() )
 
-@app.put("/expenses/{id}") 
+@app.put("/expenses/{id}", response_model= ExpenseOut) 
 def update_expense(id : int , expense : Expense) :
 
     if id not in expenses :
@@ -60,7 +60,7 @@ def update_expense(id : int , expense : Expense) :
 
     return ExpenseOut( id = id , **expense.model_dump()) 
 
-@app.delete("/expenses/{id}")
+@app.delete("/expenses/{id}", response_model= ExpenseOut)
 def delete_expense(id : int) :
 
     if id not in expenses :
