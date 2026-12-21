@@ -31,12 +31,12 @@ def add_expense(expense : Expense) :
     return ExpenseOut( id = next_id , **expense.model_dump()) 
 
 @app.get("/expenses", response_model = list[ExpenseOut])
-def list_expenses_all() :
+def get_expenses_all() :
     return [ ExpenseOut(id = expense_id , **expense.model_dump())
             for expense_id , expense in expenses.items()]
 
 @app.get("/expenses/{id}", response_model= ExpenseOut) 
-def list_expense(id : int) :
+def get_expense(id : int) :
 
     if id not in expenses :
         raise HTTPException(
